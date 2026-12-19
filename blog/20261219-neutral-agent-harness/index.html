@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html id="top" lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fffefa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16191f" media="(prefers-color-scheme: dark)">
+<title>Can One Agent Harness Give Every Model a Fair Test?</title>
+<meta name="description" content="How agent harnesses affect model rankings, which tools to offer, and how to adapt nanobot for a fairer comparison of AI models.">
+<link rel="canonical" href="https://zhanshijinwat.github.io/blog/20261219-neutral-agent-harness/">
+<meta name="author" content="Qingshui Gu">
+<meta name="blog-source-sha256" content="2cbdcef0b4acd47ab699a00fb38fc4a25caf56024577394f1064f37b0e82144e">
+<meta name="blog-body-sha256" content="a71c41cdf37ee39b7e8043713ed325c2efe8eab2948630fe2c47a17e44eb7a00">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Can One Agent Harness Give Every Model a Fair Test?">
+<meta property="og:description" content="How agent harnesses affect model rankings, which tools to offer, and how to adapt nanobot for a fairer comparison of AI models.">
+<meta property="og:url" content="https://zhanshijinwat.github.io/blog/20261219-neutral-agent-harness/">
+<meta property="og:image" content="https://zhanshijinwat.github.io/blog/20261219-neutral-agent-harness/cover.jpg">
+<meta property="og:image:width" content="1774">
+<meta property="og:image:height" content="887">
+<meta property="og:image:alt" content="A blue robot and an orange robot on opposite ends of a tilted balance, both wired to the same chip.">
+<meta property="og:site_name" content="Qingshui Gu">
+<meta property="article:published_time" content="2026-12-18">
+<meta property="article:modified_time" content="2026-12-19">
+<meta property="article:author" content="Qingshui Gu">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Can One Agent Harness Give Every Model a Fair Test?">
+<meta name="twitter:description" content="How agent harnesses affect model rankings, which tools to offer, and how to adapt nanobot for a fairer comparison of AI models.">
+<meta name="twitter:image" content="https://zhanshijinwat.github.io/blog/20261219-neutral-agent-harness/cover.jpg">
+<meta property="og:locale" content="en_US">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:image:alt" content="A blue robot and an orange robot on opposite ends of a tilted balance, both wired to the same chip.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Can One Agent Harness Give Every Model a Fair Test?",
+  "description": "How agent harnesses affect model rankings, which tools to offer, and how to adapt nanobot for a fairer comparison of AI models.",
+  "image": "https://zhanshijinwat.github.io/blog/20261219-neutral-agent-harness/cover.jpg",
+  "datePublished": "2026-12-18",
+  "dateModified": "2026-12-19",
+  "author": {
+    "@type": "Person",
+    "name": "Qingshui Gu",
+    "alternateName": "zhanshijin",
+    "image": "https://zhanshijinwat.github.io/assets/steel.jpg",
+    "url": "https://zhanshijinwat.github.io/"
+  },
+  "wordCount": 4365,
+  "keywords": "agent harness, model evaluation, coding agents, Terminal-Bench, nanobot",
+  "inLanguage": "en-US",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://zhanshijinwat.github.io/blog/20261219-neutral-agent-harness/"
+  },
+  "translationOfWork": {
+    "@type": "BlogPosting",
+    "inLanguage": "zh-Hans"
+  },
+  "url": "https://zhanshijinwat.github.io/blog/20261219-neutral-agent-harness/"
+}</script>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper:#fffefa; --ink:#20242b; --body:#303641; --quiet:#606775;
+  --rule:#dadde2; --wash:#f3f4f6; --tint:#edf2ff; --blue:#194bb5; --rust:#ad4119;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --gap:clamp(20px,5vw,54px); --wide:min(944px,100vw - 2 * var(--gap));
+}
+@media (prefers-color-scheme:dark) {
+  :root {--paper:#16191f; --ink:#f4f2ec; --body:#dce0e7; --quiet:#afb9ca;
+    --rule:#39404c; --wash:#232933; --tint:#213150; --blue:#97baff; --rust:#ff9969}
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:1.5rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--body);font:1.125rem/1.72 var(--sans);overflow-wrap:anywhere}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.17em;text-decoration-color:color-mix(in srgb,currentColor 48%,transparent)}
+a code{color:inherit}
+a:hover{color:var(--rust);text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.bar{background:var(--paper);border-bottom:1px solid var(--rule);position:relative;z-index:3}
+.bar>div{margin:auto;width:var(--wide);display:flex;align-items:center;justify-content:space-between;height:3.6rem}
+@supports (animation-timeline:scroll()){
+  @keyframes progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .bar::after{content:"";position:fixed;inset:0 0 auto;height:3px;background:var(--blue);transform-origin:left;animation:progress linear both;animation-timeline:scroll(root)}
+}
+.about{display:flex;align-items:center;min-height:44px;font-size:.95rem;font-weight:500;color:var(--ink);text-decoration:none}
+.about:hover,summary:hover{color:var(--blue)}
+details{position:relative;font-size:.95rem}
+summary{display:flex;gap:8px;align-items:center;min-height:44px;list-style:none;font-weight:500;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin:0 3px}
+details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+nav{position:absolute;right:0;top:calc(100% + 4px);width:min(22rem,var(--wide));padding:8px;background:var(--paper);border:1px solid var(--rule);border-radius:12px;box-shadow:0 18px 54px #16213b21;max-height:70vh;overflow:auto}
+nav a{display:flex;gap:12px;color:var(--ink);text-decoration:none;padding:11px 14px;border-radius:6px;line-height:1.45}
+nav a:hover{background:var(--wash);color:var(--blue)}
+nav span,.num,.label{font:600 .78rem/1.45 var(--mono);color:var(--rust);letter-spacing:.08em;text-transform:uppercase}
+article{width:min(714px,var(--wide));margin:auto}
+header,.hero,.data,.snippet{width:var(--wide);position:relative;left:50%;transform:translateX(-50%);margin:0}
+header{padding:clamp(32px,4.3vw,60px) 0 32px}
+.post-meta{color:var(--quiet);font-size:.9rem;line-height:1.5;font-weight:500;margin:0 0 16px}
+h1,h2,h3,summary,strong,th{color:var(--ink)}
+h1{font:600 clamp(2.125rem,4.6vw,2.875rem)/1.12 var(--sans);letter-spacing:-.02em;max-width:800px;margin:0;text-wrap:balance}
+h2{font-family:var(--serif);letter-spacing:-.035em;text-wrap:balance}
+.byline{margin:26px 0 0;font-size:.95rem;font-weight:500;line-height:1.5;color:var(--ink)}
+.byline img{flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--wash)}
+.byline a{display:flex;width:fit-content;align-items:center;gap:12px;min-height:44px;color:inherit;text-decoration:none}
+.byline a:hover{color:var(--blue);text-decoration:underline}
+.nickname{color:var(--quiet);font-weight:400}
+.hero{margin-bottom:3.3rem}
+.hero img{display:block;width:100%;height:auto;border-radius:14px}
+h2{font-size:clamp(2rem,4vw,2.65rem);margin:3.25rem 0 1.25rem;font-weight:500;line-height:1.16}
+.num{display:flex;align-items:center;gap:14px;margin:0 0 1.2rem}
+.num::after{content:"";height:1px;background:var(--rule);flex:1}
+h3{font-size:1.4rem;line-height:1.3;letter-spacing:-.022em;margin:2.5rem 0 1rem;text-wrap:pretty}
+p,ul,ol{margin:0 0 1.22em}
+p,li{text-wrap:pretty}
+ul,ol{padding-left:1.3em}
+li{margin-bottom:.84em;padding-left:.22em}
+li::marker{font-weight:600;color:var(--blue)}
+code{font: .87em/1.4 var(--mono);background:var(--wash);color:var(--ink);padding:.11em .25em;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+blockquote{margin:1.75rem 0 2.25rem;padding:.18em 0 .18em 1.25rem;border-left:3px solid var(--blue);color:var(--ink);font:1.45rem/1.52 var(--serif)}
+blockquote p{margin:0}
+.data,.snippet{margin-block:2.1rem 2.3rem}
+.data{font-size:.95rem;line-height:1.5}
+table{width:100%;border-spacing:0;border-collapse:separate;text-align:right;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-size:1.05rem;font-weight:600;margin-bottom:13px;color:var(--ink)}
+.label{display:block;margin:0 0 .22rem}
+th,td{padding:13px 12px;border-bottom:1px solid var(--rule);vertical-align:middle}
+thead th{font-size:.875rem;background:var(--wash);line-height:1.4}
+thead th:first-child{border-radius:10px 0 0 0}
+thead th:last-child{border-radius:0 10px 0 0}
+tbody th,thead th:first-child{text-align:left}
+th{font-weight:600}
+table small{display:block;font-size:.83rem;color:var(--quiet);font-weight:400;line-height:1.55}
+td.best{background:var(--tint);font-weight:600;color:var(--blue)}
+.up{color:var(--blue)}.down{color:var(--rust)}
+.data figcaption{margin:12px 0 0;color:var(--quiet);font-size:.88rem}
+.snippet{background:#19212f;border-radius:12px;color:#f3f5fa;font: .91rem/1.7 var(--mono);overflow:hidden}
+.snippet figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#232e40;font:500 .85rem/1.4 var(--sans);color:#dce6fc;padding:9px 22px}
+pre{font:inherit;margin:0;padding:20px 22px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+pre code{font:inherit;background:none;padding:0;color:inherit}
+.c1,.c{color:#b7c5d9}.kn,.k,.ow{color:#ffaf84}.s,.s1,.s2,.se{color:#abdbfc}.bp,.nb,.kc{color:#c7b7ff}
+footer{margin:4rem 0;padding-top:1.5rem;border-top:1px solid var(--rule);font-size:.95rem;line-height:1.65;color:var(--quiet)}
+@media screen and (max-width:850px){
+  body{font-size:1.07rem}
+  .data{font-size:.91rem}
+  th,td{padding:12px 8px}
+  .snippet{font-size:.83rem}
+}
+@media screen and (max-width:740px){
+  .bar>div{height:3.25rem}
+  header{padding-bottom:24px}
+  .post-meta{margin-bottom:12px}
+  .byline{margin-top:20px}
+  .hero img{border-radius:9px}
+  .hero{margin-bottom:2.25rem}
+  h2{margin-top:2.6rem}h3{font-size:1.26rem}
+  .num{margin-bottom:.9rem}
+  .data,.snippet{margin-block:1.6rem 2rem}
+  /* Put the column headings beside the first model, then repeat them for each model. */
+  table{display:grid;grid-template-columns:54% 46%;grid-auto-flow:row dense}
+  caption{display:block;grid-column:1/-1;margin-bottom:0}
+  thead,tbody,tr{display:contents}
+  td,th{display:flex;align-items:center;padding:9px 10px;gap:8px;justify-content:space-between;grid-column:1/-1}
+  thead th{display:block;grid-column:1;text-align:left;background:transparent}
+  thead th:last-child{border-radius:0}
+  thead th,thead small,tbody tr:not(:first-child)>*::before{font:400 .875rem/1.5 var(--sans);text-align:left;color:var(--body)}
+  tbody tr:first-child>*{grid-column:2;justify-content:flex-end}
+  tbody tr:not(:first-child)>*::before{content:attr(data-label);white-space:pre-line;max-width:54%;flex-shrink:0}
+  thead th:first-child,tbody th{background:var(--wash);margin-top:14px;color:var(--ink)}
+  thead th:first-child{display:flex}
+  tbody th{border-radius:9px 9px 0 0;text-align:right}
+  tbody tr:first-child th{border-radius:0 9px 0 0}
+  #table-1 thead th:nth-child(2){background:var(--tint)}
+  .snippet figcaption{padding:8px 14px}
+  pre{padding:16px 14px;font-size:.81rem}
+  blockquote{font-size:1.28rem}
+}
+@media print{
+  :root{--wide:100%;--ink:black;--body:#232323;--paper:white}
+  @page{margin:16mm}
+  .bar,footer>a{display:none}
+  body{font-size:10.5pt;line-height:1.5}article{width:100%}
+  header,.hero,.data,.snippet{position:static;transform:none}
+  header{padding:0 0 14pt}h1{font-size:31pt}h2{font-size:21pt}h3{font-size:14pt}
+  h2,h3{break-after:avoid}
+  figure,table,blockquote{break-inside:avoid}
+  .data{font-size:9pt}
+  th,td{padding:6pt}
+  .snippet{font-size:8pt;print-color-adjust:exact}
+  a{color:inherit}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div>
+    <a class="about" href="https://zhanshijinwat.github.io/">About me</a>
+    <details>
+      <summary>Contents</summary>
+      <nav aria-label="Article sections">
+        <a href="#one-harness"><span>01</span> The evaluation problem</a>
+        <a href="#rankings"><span>02</span> Model rankings</a>
+        <a href="#post-training"><span>03</span> What models learn</a>
+        <a href="#tools"><span>04</span> Bash and file tools</a>
+        <a href="#nanobot"><span>05</span> Adapting nanobot</a>
+      </nav>
+    </details>
+  </div>
+</div>
+<main>
+<article>
+<header>
+  <p class="post-meta"><time datetime="2026-12-18">December 18, 2026</time> · 20 min read</p>
+  <h1>Can One Agent Harness Give Every Model a Fair Test?</h1>
+  <p class="byline">
+    <a href="https://zhanshijinwat.github.io/" rel="author">
+      <img src="../../assets/steel.jpg" width="36" height="36" alt="">
+      <span>By Qingshui Gu <span class="nickname">(zhanshijin)</span></span>
+    </a>
+  </p>
+</header>
+<figure class="hero"><img src="cover.jpg" alt="A blue robot and an orange robot on opposite ends of a tilted balance, both wired to the same chip." width="1774" height="887" fetchpriority="high"></figure>
+<!--bs-body:start--><h2 id="one-harness"><span aria-hidden="true" class="num">01</span>The problem with a single harness</h2>
+<p>When I run an agent benchmark, I usually want to know how well the model can solve the tasks. But a language model on its own can’t open a file, edit code, or run a command. It needs a <em>harness</em>, the software that gives it tools, executes its requests, and feeds the results back to it.</p>
+<p>The trouble is that some models have had a lot more practice with the evaluation harness than others. During post-training, developers use supervised fine-tuning (SFT), reinforcement learning (RL), or both to train models on their own harnesses or popular open-source ones. Pick a harness that one team trained on heavily and its model may have an advantage before it sees the first task.</p>
+<p>The authors of <a href="https://arxiv.org/abs/2610.00917"><em>Finding the Right Fit</em></a> make a good case for evaluating how well a model and a harness work together on a given task. Testing several harnesses would give us a fuller picture. But a single run on a long task can consume hundreds of thousands of tokens. Multiply that by every combination of model and harness and the cost quickly adds up. We also don’t know which harness people will use downstream, so it’s hard to justify reporting each model’s best score across all the harnesses we tried.</p>
+<p>In practice, the budget usually limits us to a single harness. <strong>How do we choose one that’s reasonably neutral?</strong></p>
+<blockquote>
+<p>I’d give every model Bash and a few basic file tools, then let it decide how to use them. I’d start with a small third-party harness like <a href="#nanobot">nanobot</a> and strip out the features that do part of the task for the model.</p>
+</blockquote>
+<h2 id="rankings"><span aria-hidden="true" class="num">02</span>How much can a harness change the rankings?</h2>
+<p>On a 63-task subset of Terminal-Bench 4, switching from OpenHands to PI reversed the order of the top two models in the table below. The researchers behind <a href="https://arxiv.org/abs/2610.00917"><em>Finding the Right Fit</em></a> gave each run the same container resources. They tested the same models on several third-party harnesses, including OpenHands, the minimalist PI, and openJiuwen. They also ran Claude and GPT on their vendors’ own harnesses, Claude Code and Codex.</p>
+<figure class="data" id="table-1"><table><caption><span class="label">Table 1</span>Terminal-Bench 4 scores by model and harness</caption>
+<thead>
+<tr>
+<th scope="col">Model</th>
+<th scope="col">OpenHands</th>
+<th scope="col">PI</th>
+<th scope="col">openJiuwen</th>
+<th scope="col">Vendor’s harness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Model" scope="row"><span>Claude Opus 5</span></th>
+<td class="best" data-label="OpenHands"><span>57.14%</span></td>
+<td data-label="PI"><span>30.16%</span></td>
+<td data-label="openJiuwen"><span>41.27%</span></td>
+<td data-label="Vendor’s harness"><span>49.21%<small>Claude Code</small></span></td>
+</tr>
+<tr>
+<th data-label="Model" scope="row"><span>GPT-6 Astra</span></th>
+<td data-label="OpenHands"><span>49.21%</span></td>
+<td class="best" data-label="PI"><span>60.32%</span></td>
+<td data-label="openJiuwen"><span>53.97%</span></td>
+<td data-label="Vendor’s harness"><span>55.56%<small>Codex</small></span></td>
+</tr>
+<tr>
+<th data-label="Model" scope="row"><span>Kimi K3</span></th>
+<td data-label="OpenHands"><span>11.11%</span></td>
+<td data-label="PI"><span>11.11%</span></td>
+<td class="best" data-label="openJiuwen"><span>28.57%</span></td>
+<td data-label="Vendor’s harness"><span>—</span></td>
+</tr>
+</tbody>
+</table><figcaption>Blue marks the best score shown for each model. A dash means no native harness result was reported.</figcaption></figure>
+<p>Two things stand out to me.</p>
+<ol>
+<li><strong>The choice of harness can decide who wins.</strong> Claude’s lead of nearly 8 percentage points on OpenHands turned into a 30-point deficit on PI. And you’d come away with a very different impression of Kimi K3 if you tested it on openJiuwen. Its score more than doubled from 11.11% to 28.57%.</li>
+<li><strong>Both Claude and GPT did best on third-party harnesses.</strong> Claude Opus 5 scored nearly 8 points higher on OpenHands than on Claude Code. GPT-6 Astra beat its Codex score on PI. GPT also did better outside Codex on the study’s other two benchmarks and in the general workflow evaluation in <a href="https://arxiv.org/abs/2605.27922"><em>Harness-Bench</em></a>.</li>
+</ol>
+<p><a href="https://arxiv.org/abs/2609.11987"><em>Harness or Model?</em></a> took a closer look at what a vendor’s own harness buys you. To reduce the risk that the models had seen the problems during training, the study used private production code and new programming contest problems released after the cutoff date.</p>
+<p>For both Claude and GPT, average solve rates on their native harnesses came close to those on the third-party harness deepagents. The clearest advantage of the native harnesses was efficiency. They used roughly half as many tool calls, had shorter median runtimes, and rarely hit the time limit.</p>
+<p>I can think of two reasons why a model might fall short of its best score on its own harness.</p>
+<ul>
+<li><strong>Training may reward speed and low cost.</strong> People using Claude Code or Codex care how long a fix takes and how much it costs, as well as whether it works. Training for all three goals could encourage an agent to stop as soon as it finds a plausible fix. On a difficult Terminal-Bench task, trying another approach or running a few more tests may be exactly what it takes to solve the problem.</li>
+<li><strong>The advantage may be specific to familiar tasks.</strong> A vendor can generate large numbers of interaction histories, or <em>trajectories</em>, on its own harness and use them for SFT and RL. Suppose most of those runs involve fixing bugs or adding features. The model may become very good at those tasks in its own harness. That advantage may fade when it has to diagnose a system failure, repair a broken environment, or track down a low-level performance bottleneck.</li>
+</ul>
+<p>Microsoft Research’s <a href="https://arxiv.org/abs/2605.15040"><em>Orchard</em> study</a> gives us a way to see what happens when the task stays the same and the harness changes. The researchers compared three open models that each solved around 60% of the tasks on SWE-bench Verified, a benchmark of real GitHub issues. They tested each one on OpenHands, mini-swe-agent, and Kimi-CLI, a harness none of the three was likely to have seen in training.</p>
+<figure class="data" id="table-2"><table><caption><span class="label">Table 2</span>SWE-bench Verified solve rates after switching harnesses</caption>
+<thead>
+<tr>
+<th scope="col">Model (training harnesses)</th>
+<th scope="col">OpenHands</th>
+<th scope="col">mini-swe-agent</th>
+<th scope="col">Kimi-CLI (likely unseen)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Model (training harnesses)" scope="row"><span>Scale-SWE<small>OpenHands only</small></span></th>
+<td data-label="OpenHands"><span>64.0%*</span></td>
+<td data-label="mini-swe-agent"><span>×</span></td>
+<td data-label="Kimi-CLI (likely unseen)"><span>×</span></td>
+</tr>
+<tr>
+<th data-label="Model (training harnesses)" scope="row"><span>OpenSWE-32B</span></th>
+<td data-label="OpenHands"><span>59.8%*</span></td>
+<td data-label="mini-swe-agent"><span>54.9%</span></td>
+<td data-label="Kimi-CLI (likely unseen)"><span>3.6%</span></td>
+</tr>
+<tr>
+<th data-label="Model (training harnesses)" scope="row"><span>Orchard-SWE-Qwen3<small>mini-swe-agent and OpenHands</small></span></th>
+<td data-label="OpenHands"><span>62.1%</span></td>
+<td data-label="mini-swe-agent"><span>64.3%</span></td>
+<td data-label="Kimi-CLI (likely unseen)"><span>45.0%</span></td>
+</tr>
+</tbody>
+</table><figcaption>Scores marked with an asterisk come from the original model papers. The other results come from <a href="https://arxiv.org/html/2605.15040v3#S3.T9">Orchard’s cross-harness evaluation</a>. × indicates malformed tool calls that prevented a valid measurement.</figcaption></figure>
+<p>Scale-SWE and OpenSWE-32B each solved about 60% of the tasks on OpenHands. On Kimi-CLI, Scale-SWE couldn’t produce valid tool calls, and OpenSWE-32B’s solve rate fell to 3.6%.</p>
+<p>The Orchard team trained Orchard-SWE-Qwen3 on a mix of trajectories from mini-swe-agent and OpenHands. It performed well on both. On Kimi-CLI, it still solved 45% of the tasks, nearly 20 percentage points below its best score.</p>
+<p>Could different training data explain the gap? The researchers ran a controlled experiment. They used the same teacher model to collect trajectories for the same problems on OpenHands and mini-swe-agent. Then they trained two models with identical SFT settings, varying only the harness used to collect the trajectories.</p>
+<p>Each model solved more than half the problems on its training harness. Swapping the harnesses cut the solve rates by half to two-thirds. What exactly had the models learned about their training environments?</p>
+<h2 id="post-training"><span aria-hidden="true" class="num">03</span>What models learn about a harness during post-training</h2>
+<p>During supervised fine-tuning on agent trajectories, the model sees each run as a sequence of messages. At each assistant turn, the training loss measures how well the model predicts the recorded response. If every run comes from the same harness, each lesson in fixing a bug doubles as practice with that harness’s interface.</p>
+<p>The <a href="https://arxiv.org/abs/2607.05471"><em>KAT-Coder-V2.5 Technical Report</em></a> identifies three ways a model can overfit to a harness. They involve how the model calls tools, what it sees in its context, and how the harness controls the agent loop.</p>
+<h3 id="1-tool-call-formats">1. Tool call formats</h3>
+<p>A tool call has two layers of conventions. The first is the protocol for expressing the call.</p>
+<p>A model takes in and produces sequences of tokens. When you pass <code>tools=[...]</code> to an API, the server typically uses its own template to turn the tools’ JSON schemas into text for the system prompt. It then parses the model’s output, including any special tokens, into structured <code>tool_calls</code>.</p>
+<p>Some open-source harnesses use this native function-calling interface. Others ask the model to write XML tags such as <code>&lt;function=...&gt;</code> or put the call in a code block. In <a href="https://openreview.net/forum?id=QI8z3skBwt"><em>How good is your harness?</em></a>, the authors suggest that OpenHands’ use of OpenAI-style JSON function calling on Terminal-Bench 2.0 may favor GPT models and put models more familiar with XML at a disadvantage.</p>
+<p>The second layer is the set of arguments each tool expects. Two harnesses can both use native function calling and still expect very different inputs. Take a routine task like editing a few lines of code. Here are four ways a model might have to express that edit.</p>
+<ul>
+<li><strong>Custom patches.</strong> OpenAI Codex’s <code>apply_patch</code> tool expects a patch with markers such as <code>*** Begin Patch</code> and <code>*** Update File:</code>, lines of surrounding code, and <code>+</code> or <code>-</code> prefixes for additions and deletions.</li>
+<li><strong>Exact string replacement.</strong> Claude Code and OpenHands let the model supply an old string and a new one, often named <code>old_str</code> and <code>new_str</code>. For a single replacement, the old string must match exactly once. One extra space in the indentation can cause the edit to fail.</li>
+<li><strong>Search-and-replace blocks.</strong> Aider lets the model write the edit directly in its reply, using <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; SEARCH</code>, <code>=======</code>, and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; REPLACE</code> as delimiters.</li>
+<li><strong>Shell commands.</strong> With no dedicated editor in mini-swe-agent, the model has to construct a command using something like <code>sed -i</code>, <code>python3 -c</code>, or a multiline heredoc.</li>
+</ul>
+<p>After enough practice on one harness, a model can associate editing code with particular tool names, argument fields, and escaping rules. On a new harness, it may take several attempts to get the escaping right. In more severe cases, the model keeps using the old tool name or argument structure, so its calls fail validation before it can touch the file. Scale-SWE’s malformed calls in <a href="#table-2">Table 2</a> illustrate how far this can go.</p>
+<h3 id="2-context-management">2. Context management</h3>
+<p>By turn 20 of the same task, two harnesses can be sending the model very different message histories. Much of the difference comes from how they insert state updates and compress older messages.</p>
+<p><strong>How the harness passes along new information.</strong> During a run, a harness may need to tell the model about sandbox permissions, project instructions from <code>AGENTS.md</code> or <code>CLAUDE.md</code>, changes to the working directory, or progress on a to-do list. These simplified examples show three ways to deliver an update.</p>
+<figure class="snippet"><figcaption>Illustrative message sequences</figcaption><pre><code class="language-text"><span class="c1"># Codex adds a high-priority developer message mid-conversation.</span>
+<span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"assistant"</span><span class="p">,</span> <span class="o">...</span><span class="p">},</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"tool"</span><span class="p">,</span> <span class="o">...</span><span class="p">},</span>
+      <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"developer"</span><span class="p">,</span>
+       <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"&lt;permissions instructions&gt; / Environment changes..."</span><span class="p">}]</span>
+
+<span class="c1"># Claude Code appends a reminder to a user message or tool result.</span>
+<span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"assistant"</span><span class="p">,</span> <span class="o">...</span><span class="p">},</span>
+      <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span>
+       <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"[tool_result]</span><span class="se">\n</span><span class="s2">&lt;system-reminder&gt;Current tasks / File changes...&lt;/system-reminder&gt;"</span><span class="p">}]</span>
+
+<span class="c1"># mini-swe-agent alternates assistant turns and raw terminal output</span>
+<span class="c1"># after a single system message at the start.</span>
+<span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="o">...</span><span class="p">},</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="o">...</span><span class="p">},</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"assistant"</span><span class="p">,</span> <span class="o">...</span><span class="p">},</span>
+ <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"&lt;returncode&gt;0&lt;/returncode&gt;</span><span class="se">\n</span><span class="s2">&lt;output&gt;..."</span><span class="p">}]</span>
+</code></pre></figure>
+<p>OpenAI models are trained to treat <code>developer</code> messages as high-priority instructions, even in the middle of a conversation. Some open models have chat templates that can’t represent a <code>developer</code> message there. If an adapter has to send the rule as an ordinary <code>user</code> message, the model may follow it less reliably.</p>
+<p>Claude models recognize the <code>&lt;system-reminder&gt;</code> convention. A model that hasn’t seen the tag might answer the reminder as if the user had asked a follow-up question, or simply ignore it.</p>
+<p><strong>What survives context compaction.</strong> After 20 or 30 turns, a minimalist harness like mini-swe-agent may have accumulated tens of thousands of tokens of raw history. The model has to find the relevant details in that running log.</p>
+<p>Production harnesses typically truncate very long tool results and summarize older messages as the context window fills up. This process is called <em>context compaction</em>. The details vary across versions and configurations. Consider what the model sees immediately after compaction in these four examples.</p>
+<ul>
+<li><strong><a href="https://code.claude.com/docs/en/context-window">Claude Code</a></strong> (v2.1.345 and later) gives the model a conversation summary and the paths of up to five of the most recently modified files. If the model needs the source code, it has to read those files again. Claude Code also reloads the current plan from disk and restores previously invoked skills within a token budget.</li>
+<li><strong><a href="https://github.com/openai/codex/blob/main/codex-rs/core/src/compact.rs">Codex</a></strong> keeps recent user messages and appends a summary of earlier model responses, tool calls, and results. OpenAI’s servers can generate this summary for its models. The order, with user messages first and the summary last, is familiar to models trained on this format. If an implementation detail is missing, the model has to read the file again because Codex doesn’t automatically restore the source.</li>
+<li><strong><a href="https://github.com/anomalyco/opencode/blob/dev/packages/core/src/session/compaction.ts">OpenCode</a></strong> produces a short summary listing up to 15 relevant file paths. It leaves out details the model can recover by reading the code. It also keeps the most recent 15,000 tokens of conversation, with each tool result cut to at most 1,250 characters. It doesn’t automatically put the full source files back into context.</li>
+<li><strong><a href="https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/context/chatCompressionService.ts">Gemini CLI</a></strong> starts compaction when the window is more than half full. It summarizes the first 70% of the history in an XML <code>&lt;state_snapshot&gt;</code> and appends the most recent 30% of the conversation, including tool calls, unchanged.</li>
+</ul>
+<p>A model accustomed to automatic summaries and reminders may get out of the habit of taking stock of its own progress. Give it a long, unabridged mini-swe-agent history and it can lose track of what matters.</p>
+<p>A model used to seeing the full source code in context may struggle when compaction leaves it with just a summary and a few file paths. It may read the same file over and over or edit the wrong part of the code based on a vague description in the summary.</p>
+<h3 id="3-control-flow-and-error-recovery">3. Control flow and error recovery</h3>
+<p>During reinforcement learning, a model can learn to rely on the harness to catch its mistakes. Each time the harness handles a failure automatically, the model has less incentive to learn how to prevent it. Three examples come up often.</p>
+<ul>
+<li><strong>Command timeouts and interrupted responses.</strong> PI sets no default timeout for individual commands and ends the run if the model hits its output limit mid-turn. The <a href="https://arxiv.org/abs/2610.00917">trajectory analysis in <em>Finding the Right Fit</em></a> helps explain the results in <a href="#table-1">Table 1</a>. GPT-6 Astra set an explicit timeout on more than half its shell calls in PI and earned the highest score in the table. Kimi K3 often left the timeout to the harness. A single blocking command could leave the agent waiting until the entire task timed out. In openJiuwen, the shell returned a timeout error that Kimi could act on. The harness also prompted the model to continue after a truncated response. Kimi’s score more than doubled in that environment.</li>
+<li><strong>Automatic syntax checks.</strong> Some harnesses parse the proposed code into an abstract syntax tree before <code>edit_file</code> writes it to disk. If the indentation is wrong or a bracket is missing, the tool rejects the edit and returns the line number. A model can get used to making a rough first edit and waiting for the tool to flag the errors. Without that check, the first sign of trouble may be a cascade of import failures much later in the test run. By then the original mistake can be hard to trace.</li>
+<li><strong>A final check before submission.</strong> Some harnesses tuned for leaderboards intercept <code>submit</code> and ask, “Did you run the tests? Did you check the edge cases?” A model accustomed to this prompt may submit as soon as it finishes editing, expecting another chance to verify the change. When submission ends the run immediately, a model with that habit is much more likely to skip testing.</li>
+</ul>
+<p>Even when vendors train on several harnesses, outside evaluators rarely know how much training data came from each one. Choosing a popular harness such as Codex, Claude Code, or OpenHands risks rewarding familiarity with all these conventions at once. I’d look for a harness that’s unlikely to have been a major training target for any of the models.</p>
+<h2 id="tools"><span aria-hidden="true" class="num">04</span>Which tools should a neutral harness provide?</h2>
+<h3 id="the-problem-with-built-in-assistance">The problem with built-in assistance</h3>
+<p>I’d rule out harnesses that tie the evaluation to a vendor’s conventions, such as a custom <code>apply_patch</code> format or a specific way of inserting rules from <code>CLAUDE.md</code>. I’d also avoid harnesses with extensive built-in assistance designed to maximize benchmark scores.</p>
+<p>The authors of <a href="https://arxiv.org/abs/2604.25850"><em>Agentic Harness Engineering</em></a> raised the success rate on Terminal-Bench 2 from 69.7% to 77.0% without changing the model weights. They repeatedly refined the harness, including its tool wrappers, retry logic, and memory system.</p>
+<p>When the harness makes a plan, delegates subtasks to other agents, or recovers from errors on its own, the score also reflects the work of the engineers who built those features. It’s hard to tell how much of the task the model could have handled unaided.</p>
+<h3 id="would-bash-alone-be-enough">Would Bash alone be enough?</h3>
+<p>It’s tempting to follow mini-swe-agent’s lead and run a simple loop in a little over 100 lines of Python. Remove all the file tools and leave a single stateless Bash interface. Many teams like this approach because a strong model can sometimes solve more tasks at a lower cost with Bash alone.</p>
+<p><a href="https://arxiv.org/abs/2609.20804"><em>An Empirical Study of Harness Design for Coding Agents</em></a> compared Bash alone with a basic toolset that included <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>list_files</code>, <code>glob</code>, <code>grep</code>, and <code>bash</code>. The researchers held the context window at 128K tokens and kept the other settings fixed. “Bash only” refers to how the model interacts with its environment. Both configurations retained the same planning and recall tools.</p>
+<p>The study tested three sizes of Nemotron-3 and a strong model from another family, Mistral-Medium-3.5-128B.</p>
+<figure class="data" id="table-3"><table><caption><span class="label">Table 3</span>Success rates with basic tools and with Bash alone</caption>
+<thead>
+<tr>
+<th scope="col">Model</th>
+<th scope="col">SWE-bench Verified<small>Basic tools</small></th>
+<th scope="col">SWE-bench Verified<small>Bash only</small></th>
+<th scope="col">Terminal-Bench 2.1<small>Basic tools</small></th>
+<th scope="col">Terminal-Bench 2.1<small>Bash only</small></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Model" scope="row"><span>Nemotron-3 30B</span></th>
+<td data-label="SWE-bench Verified
+Basic tools"><span>25.20%<small>$0.09</small></span></td>
+<td data-label="SWE-bench Verified
+Bash only"><span>10.20%<small class="down">−15.00 pp</small></span></td>
+<td data-label="Terminal-Bench 2.1
+Basic tools"><span>13.48%<small>$0.14</small></span></td>
+<td data-label="Terminal-Bench 2.1
+Bash only"><span>3.37%<small class="down">−10.11 pp</small></span></td>
+</tr>
+<tr>
+<th data-label="Model" scope="row"><span>Nemotron-3 120B</span></th>
+<td data-label="SWE-bench Verified
+Basic tools"><span>44.00%<small>$0.34</small></span></td>
+<td data-label="SWE-bench Verified
+Bash only"><span>42.40%<small class="down">−1.60 pp</small></span></td>
+<td data-label="Terminal-Bench 2.1
+Basic tools"><span>28.09%<small>$0.28</small></span></td>
+<td data-label="Terminal-Bench 2.1
+Bash only"><span>23.56%<small class="down">−4.53 pp</small></span></td>
+</tr>
+<tr>
+<th data-label="Model" scope="row"><span>Nemotron-3 550B</span></th>
+<td data-label="SWE-bench Verified
+Basic tools"><span>65.80%<small>$2.33</small></span></td>
+<td data-label="SWE-bench Verified
+Bash only"><span>69.40%<small class="up">+3.60 pp, $1.11</small></span></td>
+<td data-label="Terminal-Bench 2.1
+Basic tools"><span>44.94%<small>$2.43</small></span></td>
+<td data-label="Terminal-Bench 2.1
+Bash only"><span>50.56%<small class="up">+5.62 pp, $1.70</small></span></td>
+</tr>
+<tr>
+<th data-label="Model" scope="row"><span>Mistral-Medium-3.5-128B</span></th>
+<td data-label="SWE-bench Verified
+Basic tools"><span>68.60%<small>$3.14</small></span></td>
+<td data-label="SWE-bench Verified
+Bash only"><span>45.40%<small class="down">−23.20 pp</small></span></td>
+<td data-label="Terminal-Bench 2.1
+Basic tools"><span>37.08%<small>$2.22</small></span></td>
+<td data-label="Terminal-Bench 2.1
+Bash only"><span>43.82%<small class="up">+6.74 pp</small></span></td>
+</tr>
+</tbody>
+</table><figcaption>Dollar amounts show the average API cost per task where listed. Changes are in percentage points (pp) relative to the basic toolset, which includes Bash.</figcaption></figure>
+<p>Look at what happens as Nemotron-3 gets larger. Removing the file tools cost the 30B model more than half its score on both benchmarks. Many runs ended early because the model tried to call tools that weren’t available. The gap narrowed considerably at 120B. By 550B, the model scored higher with Bash alone on both benchmarks, and the cost per task fell by roughly 30% to 50%.</p>
+<p>A capable model can write a short script or a compound command that finds the relevant code and edits several places in one go. That saves turns and tokens. A tool that handles one read or one small edit at a time can break the same job into many more interactions.</p>
+<p>The authors of <a href="https://arxiv.org/abs/2609.11999"><em>Is Bash All You Need?</em></a> saw a similar effect on office tasks. On TheAgentCompany, switching from dedicated tools to Bash alone roughly doubled the share of tasks completed in full by Claude Opus 4.8 and GPT-5.5. Both models also used fewer tokens.</p>
+<p>So why hesitate to use Bash alone in a cross-model evaluation?</p>
+<ol>
+<li><strong>Smaller models can get stuck before they reach the coding problem.</strong> We often compare models with tens of billions of parameters against models with several hundred billion. If a small model spends most of its run struggling with malformed commands, incorrectly escaped quotes, or nonexistent tool names, we learn little about how well it can reason through the code.</li>
+<li><strong>Even strong models can trade places because of how they edit files.</strong> Mistral gained nearly 7 points with Bash alone on Terminal-Bench, where many tasks involve system administration. It clearly knows its way around a shell. Yet on SWE-bench Verified, where tasks often require precise multiline edits, the switch cost it 23 points. On nearly a third of the tasks, it failed to make even the first edit. Mistral went from leading Nemotron-3 550B by almost 3 points to trailing it by 24. Editing through <code>sed</code>, <code>awk</code>, or a multiline heredoc requires careful quoting and escaping. Models that spent much of post-training editing files in a terminal have an advantage here.</li>
+</ol>
+<h3 id="a-choice-of-bash-and-basic-file-tools">A choice of Bash and basic file tools</h3>
+<p>The simplest compromise is to offer both and let the model choose. <a href="https://arxiv.org/abs/2609.11999"><em>Is Bash All You Need?</em></a> tested this combination directly. Adding dedicated tools alongside Bash made little difference to the overall scores of Claude Opus 4.8 and GPT-5.5.</p>
+<p>A model that can do the whole job in one script is free to call Bash. For smaller models and for Mistral in the SWE-bench example, <code>read_file</code> and <code>edit_file</code> provide a way to make precise changes without having to get shell quoting right.</p>
+<p>In <a href="https://arxiv.org/abs/2609.32459"><em>Beyond the Model</em></a>, the researchers added and removed individual components on top of mini-swe-agent. On ProgramBench, adding basic file tools to the Bash setup consistently improved scores across the models tested. Automatic context compaction and general-purpose subagents could hurt scores. Loading skills on demand helped only some models, particularly those inclined to look for tools on their own.</p>
+<p>That leaves me with three criteria for choosing a reasonably neutral evaluation harness.</p>
+<ul>
+<li><strong>Offer a small set of common tools.</strong> Provide Bash alongside basic file and search tools such as <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, and <code>grep</code>. Avoid vendor-specific patch syntax and use each provider’s native function-calling interface.</li>
+<li><strong>Keep the agent loop simple.</strong> Validate arguments, execute calls in a sandbox, and return the results as they are. Leave out automatic planning, subagents, injected skills, and cross-session memory. When a tool call fails validation, return the error to the model so it can correct the call itself.</li>
+<li><strong>Choose a harness unlikely to have featured heavily in post-training.</strong> I’d avoid common training environments like OpenHands and SWE-agent, along with vendors’ own harnesses. I’d look for a small, readable, third-party open-source project built for something other than coding benchmarks.</li>
+</ul>
+<h2 id="nanobot"><span aria-hidden="true" class="num">05</span>Adapting nanobot for model evaluation</h2>
+<h3 id="why-pin-an-early-release">Why pin an early release?</h3>
+<p>The University of Hong Kong’s <a href="https://github.com/HKUDS/nanobot">HKUDS/nanobot</a> is a good starting point. Its core is small enough to follow. <code>AgentLoop</code> manages the session and workspace. <code>AgentRunner</code> calls the model, runs the tools, returns their results, and handles some errors. The provider layer already supports OpenAI, Anthropic, Gemini, and open models, so switching models doesn’t require changing the loop.</p>
+<p>The project started as a cross-platform personal assistant. That makes me suspect its prompt templates get less attention during post-training than those of popular coding harnesses. It also comes with a terminal and a full set of basic file tools.</p>
+<p>I wouldn’t run an evaluation straight from the main branch. Along with all the personal assistant features enabled by default, there’s a subtle problem with one of the tools.</p>
+<p>In v0.2.1, nanobot introduced <a href="https://github.com/HKUDS/nanobot/blob/v0.2.1/nanobot/agent/tools/apply_patch.py#L87-L138"><code>ApplyPatchTool</code></a>. Its public name is <code>apply_patch</code>. It takes an <code>edits</code> array of JSON objects with fields such as <code>path</code>, <code>action</code>, <code>old_text</code>, and <code>new_text</code>. The main branch later dropped the single-file <code>edit_file</code> tool, leaving <code>apply_patch</code> as the dedicated tool for partial edits.</p>
+<p>That name will look familiar to a model trained on Codex trajectories. In Codex, <code>apply_patch</code> takes a free-form diff string. A model can recognize the name and send a perfectly good Codex patch that nanobot can’t parse.</p>
+<p>Versions through v0.2.0 predate <code>apply_patch</code>. I’d pin a release from <strong>v0.1.5.post1 through <a href="https://github.com/HKUDS/nanobot/tree/v0.1.5.post3">v0.1.5.post3</a></strong>. These versions also predate the dynamic package discovery that arrived with <code>ToolLoader</code> in v0.2.0. In <a href="https://github.com/HKUDS/nanobot/blob/v0.1.5.post1/nanobot/agent/loop.py#L248-L285"><code>nanobot/agent/loop.py</code></a>, the short <code>_register_default_tools()</code> method lists every default tool explicitly. You can see at a glance what to keep and what to remove.</p>
+<h3 id="three-changes-for-a-clean-evaluation-run">Three changes for a clean evaluation run</h3>
+<p>With v0.1.5.post1 or v0.1.5.post3 pinned, I’d make three changes within the existing architecture.</p>
+<p><strong>First, trim the default toolset and make web access optional.</strong> Remove <code>SpawnTool</code>, <code>MessageTool</code>, <code>CronTool</code>, and <code>NotebookEditTool</code> from the registration method. Disable external Model Context Protocol (MCP) connections and remove the exception that lets <code>ReadFileTool</code> read the built-in skills directory.</p>
+<p>Removing <code>SpawnTool</code> matters for long tasks. Otherwise, the model can delegate work to several fresh sessions and avoid the pressure of fitting the whole task into one context window.</p>
+<p>Keep <code>exec</code> and six file tools available on every run. The file tools are <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>list_dir</code>, <code>glob</code>, and <code>grep</code>.</p>
+<p>Put <code>web_search</code> and <code>web_fetch</code> behind a switch. Turn them off for offline repository tasks like SWE-bench, where the agent might otherwise find the original GitHub issue or pull request. Since <code>exec</code> can also make network requests, enforce the offline rule in the sandbox. Enable web access for deep research or tasks that require current information.</p>
+<p>Here’s the part of <code>_register_default_tools()</code> I’d keep in v0.1.5.post1, after the method sets <code>allowed_dir</code>.</p>
+<figure class="snippet"><figcaption>Python · nanobot v0.1.5.post1 · loop.py</figcaption><pre><code class="language-python"><span class="k">for</span> <span class="bp">cls</span> <span class="ow">in</span> <span class="p">(</span>
+    <span class="n">ReadFileTool</span><span class="p">,</span> <span class="n">WriteFileTool</span><span class="p">,</span> <span class="n">EditFileTool</span><span class="p">,</span>
+    <span class="n">ListDirTool</span><span class="p">,</span> <span class="n">GlobTool</span><span class="p">,</span> <span class="n">GrepTool</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">tools</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="bp">cls</span><span class="p">(</span><span class="n">workspace</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workspace</span><span class="p">,</span> <span class="n">allowed_dir</span><span class="o">=</span><span class="n">allowed_dir</span><span class="p">))</span>
+
+<span class="bp">self</span><span class="o">.</span><span class="n">tools</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+    <span class="n">ExecTool</span><span class="p">(</span>
+        <span class="n">working_dir</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">workspace</span><span class="p">),</span>
+        <span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exec_config</span><span class="o">.</span><span class="n">timeout</span><span class="p">,</span>
+        <span class="n">restrict_to_workspace</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">restrict_to_workspace</span><span class="p">,</span>
+        <span class="n">sandbox</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exec_config</span><span class="o">.</span><span class="n">sandbox</span><span class="p">,</span>
+        <span class="n">path_append</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exec_config</span><span class="o">.</span><span class="n">path_append</span><span class="p">,</span>
+        <span class="n">allowed_env_keys</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exec_config</span><span class="o">.</span><span class="n">allowed_env_keys</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+
+<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">web_config</span><span class="o">.</span><span class="n">enable</span><span class="p">:</span>  <span class="c1"># Off for offline tasks</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">tools</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+        <span class="n">WebSearchTool</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">web_config</span><span class="o">.</span><span class="n">search</span><span class="p">,</span> <span class="n">proxy</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">web_config</span><span class="o">.</span><span class="n">proxy</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">tools</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">WebFetchTool</span><span class="p">(</span><span class="n">proxy</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">web_config</span><span class="o">.</span><span class="n">proxy</span><span class="p">))</span>
+</code></pre></figure>
+<p><strong>Second, remove the assistant persona and give every task a fresh start.</strong> By default, <a href="https://github.com/HKUDS/nanobot/blob/v0.1.5.post1/nanobot/agent/context.py#L15-L62"><code>ContextBuilder</code></a> puts a personal assistant persona, local system information, memory from previous sessions, and a list of skills into the system prompt. It also prepends a <code>[Runtime Context]</code> block with the current time to each user message.</p>
+<p>For evaluation, replace all of that with a few lines of task instructions. Start with a <code>system</code> message and use the standard <code>user</code>, <code>assistant</code>, and <code>tool</code> roles for the rest of the run. Leave out mid-conversation <code>developer</code> messages and custom tags like <code>&lt;system-reminder&gt;</code>. Run each task in a fresh sandbox with cross-session memory disabled so information from earlier tasks can’t carry over.</p>
+<p>When the entire run fits in the context window, turn off automatic context compaction (<code>AutoCompact</code>). Apply a fixed length limit only to individual tool results that are too long. That removes the variation introduced by calling a model in the background to summarize the conversation.</p>
+<p>When a task is too long to fit, apply the same compaction policy to every model. Specify when to summarize, which messages to keep, and whether to restore recently read files. That way, familiarity with a particular harness’s compaction strategy has less influence on the result.</p>
+<p><strong>Third, let the model choose its tools and correct its own mistakes.</strong> By default, the <a href="https://github.com/HKUDS/nanobot/blob/v0.1.5.post1/nanobot/agent/tools/shell.py#L87-L93">description of <code>exec</code></a> tells the model to favor dedicated file tools over shell commands. I’d remove that advice and describe only what each tool does and what limits apply.</p>
+<p>I’d also turn off automatic argument type conversion and require <code>edit_file</code> to match indentation and quotation marks exactly. If validation fails or the text doesn’t match, I’d send the error back to the model. I’d use the same command timeouts and output truncation rules for every model.</p><!--bs-body:end-->
+<footer>
+  <a href="#top">Back to top ↑</a>
+</footer>
+</article>
+</main>
+</body>
+</html>
